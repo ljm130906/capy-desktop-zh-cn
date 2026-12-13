@@ -51,12 +51,18 @@
 
 ## 适用环境
 
-- 仅适用于 **按本机 E:\Capy 安装的 Capy 0.11.1（electron-builder NSIS 安装包）**，其他目录用 `--app` 指定。
+- Windows 10/11，已安装 **Capy Desktop**（Electron / electron-builder NSIS 安装包）。
+- 安装目录**自动探测**，不需要手动改路径；特殊安装位置可用 `--app "目录"` 或 `CAPY_APP` 环境变量指定。
+- Node.js 18+；首次使用先执行 `npm install`（安装 `@electron/asar`）。
 - 需要在 Capy 退出时执行（或加 `--kill`）。
+- 已在 **Capy 0.12.0** 上验证；更早版本（如 0.11.1）请自行验证。
 
 ## 使用
 
 ```bat
+:: 首次使用：安装依赖
+npm install
+
 :: 汉化（默认不改自动更新状态）
 node apply.mjs --kill
 
