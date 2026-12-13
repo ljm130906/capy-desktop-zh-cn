@@ -2,19 +2,19 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  ASAR, SHELL, RUNTIME_ASSET, MARKER, STATE_FILE, WORK_DIR, has, info, loadDictionary, findMainEntry, appVersion
+  ASAR, SHELL, RUNTIME_ASSET, MARKER, STATE_FILE, WORK_DIR, has, info, loadDictionary, findMainEntry, appVersion, stripBom
 } from './scripts/lib.mjs';
 
 let ok = true;
 const check = (name, pass, detail = '') => {
-  info(`${pass ? '✔' : '✘'} ${name}${detail ? ' — ' + detail : ''}`);
+  info(`${pass ? '[OK]' : '[!!]'} ${name}${detail ? ' — ' + detail : ''}`);
   if (!pass) ok = false;
 };
-const note = (name, detail = '') => info(`• ${name}${detail ? ' — ' + detail : ''}`);
+const note = (name, detail = '') => info(`[--] ${name}${detail ? ' — ' + detail : ''}`);
 
 // 应用状态（上次打补丁时记录）
 let state = null;
-try { state = JSON.parse(readFileSync(STATE_FILE, 'utf8')); } catch { }
+try { state = JSON.parse(stripBom(readFileSync(STATE_FILE, 'utf8'))); } catch { }
 if (state) {
   note('上次打补丁', `v${state.appVersion} / ${state.tier === 'full' ? '完整模式' : '仅界面模式'} / ${state.updatedAt}`);
   if (state.appVersion && state.appVersion !== appVersion()) {

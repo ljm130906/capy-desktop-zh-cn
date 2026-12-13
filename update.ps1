@@ -54,13 +54,34 @@ function Get-BackupStamps {
     Where-Object { $_.Name -match '^\d{14}$' } | ForEach-Object { $_.Name })
 }
 
+# 运行 node 并把输出重定向到临时文件后按 UTF-8 读取。
+# 不直接用 2>&1 捕获：PowerShell 5.1 会用控制台代码页（GBK）解码 node 的 UTF-8 输出，导致中文乱码。
+function Invoke-Node {
+  param([string[]]$NodeArgs)
+  $log = Join-Path $env:TEMP ('capy-zh-' + [guid]::NewGuid().ToString('N') + '.log')
+  $cmdArgs = ($NodeArgs | ForEach-Object { '"' + ([string]$_) + '"' }) -join ' '
+  Push-Location $Repo
+  try {
+    cmd /c "node $cmdArgs > `"$log`" 2>&1"
+    $code = $LASTEXITCODE
+    $lines = @()
+    if (Test-Path -LiteralPath $log) {
+      $lines = @(Get-Content -LiteralPath $log -Encoding UTF8)
+      Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
+    }
+    return [pscustomobject]@{ Code = $code; Lines = $lines }
+  } finally {
+    Pop-Location
+  }
+}
+
 function Invoke-Rollback($stamp) {
   if (-not $stamp) { Write-Warn '没有本次新增的备份，跳过回滚'; return $false }
   Write-Step "回滚到打补丁前的状态（备份 $stamp）"
   Stop-Capy
-  $out = & node (Join-Path $Repo 'restore.mjs') --stamp $stamp --force --app $App 2>&1
-  $out | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
-  if ($LASTEXITCODE -ne 0) { Write-Err '回滚失败，请手动在项目目录执行 restore.mjs'; return $false }
+  $r = Invoke-Node @('restore.mjs', '--stamp', $stamp, '--force', '--app', $App)
+  $r.Lines | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
+  if ($r.Code -ne 0) { Write-Err '回滚失败，请手动在项目目录执行 restore.mjs'; return $false }
   Write-Ok '已回滚为原版（英文界面）'
   return $true
 }
@@ -163,10 +184,10 @@ Write-Host "当前版本：$installed" -ForegroundColor Gray
 
 if ($Check) {
   Write-Step '状态检查'
-  $out = & node (Join-Path $Repo 'verify.mjs') --app $App 2>&1
-  $out | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
-  if ($LASTEXITCODE -eq 0) { Write-Ok '汉化补丁完整' } else { Write-Warn '汉化补丁不完整，可运行本脚本修复' }
-  exit $LASTEXITCODE
+  $r = Invoke-Node @('verify.mjs', '--app', $App)
+  $r.Lines | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
+  if ($r.Code -eq 0) { Write-Ok '汉化补丁完整' } else { Write-Warn '汉化补丁不完整，可运行本脚本修复' }
+  exit $r.Code
 }
 
 # 1) 官方最新版本信息
@@ -251,19 +272,19 @@ if ($installer) {
 # 5) 重打补丁（只记录本次新增的备份，回滚绝不误用旧版本备份）
 Write-Step '重新打汉化补丁'
 $before = Get-BackupStamps
-$applyOut = & node (Join-Path $Repo 'apply.mjs') --kill --app $App --disable-updates 2>&1
-$applyOut | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
-$applyCode = $LASTEXITCODE
+$applyRes = Invoke-Node @('apply.mjs', '--kill', '--app', $App, '--disable-updates')
+$applyRes.Lines | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
+$applyCode = $applyRes.Code
 
 if ($applyCode -ne 0) {
   Write-Warn '完整模式失败，改用「仅界面汉化」模式重试（不改 app.asar）...'
-  $applyOut2 = & node (Join-Path $Repo 'apply.mjs') --kill --app $App --disable-updates --tier ui 2>&1
-  $applyOut2 | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
-  $applyCode = $LASTEXITCODE
+  $applyRes2 = Invoke-Node @('apply.mjs', '--kill', '--app', $App, '--disable-updates', '--tier', 'ui')
+  $applyRes2.Lines | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
+  $applyCode = $applyRes2.Code
 }
 
-$lastApplyOut = $applyOut
-if ($applyOut2) { $lastApplyOut = $applyOut2 }
+$lastApplyOut = $applyRes.Lines
+if ($applyRes2) { $lastApplyOut = $applyRes2.Lines }
 $uiOnly = (($lastApplyOut -join "`n") -match '实际使用模式：仅界面')
 
 $stamp = (Get-BackupStamps | Where-Object { $_ -notin $before } | Sort-Object | Select-Object -Last 1)
@@ -278,9 +299,9 @@ if ($applyCode -ne 0) {
 
 # 6) 静态校验
 Write-Step '校验补丁'
-$verifyOut = & node (Join-Path $Repo 'verify.mjs') --app $App 2>&1
-$verifyOut | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
-if ($LASTEXITCODE -ne 0) {
+$verifyRes = Invoke-Node @('verify.mjs', '--app', $App)
+$verifyRes.Lines | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
+if ($verifyRes.Code -ne 0) {
   Write-Err '校验未通过'
   if (Invoke-Rollback $stamp) { Start-Capy }
   exit 1

@@ -141,7 +141,8 @@ export function backupFile(tag, file, root = APP) {
 
 export function manifestPath(tag) { return join(backupDir(tag), 'manifest.json'); }
 export function writeManifest(tag, data) { writeFileSync(manifestPath(tag), JSON.stringify(data, null, 2)); }
-export function readManifest(tag) { return JSON.parse(readFileSync(manifestPath(tag), 'utf8')); }
+export function readManifest(tag) { return JSON.parse(stripBom(readFileSync(manifestPath(tag), 'utf8'))); }
+export function stripBom(text) { return text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text; }
 export function listBackups() {
   if (!existsSync(BACKUP_DIR)) return [];
   return readdirSync(BACKUP_DIR).filter(n => /^\d{14}$/.test(n)).sort();
