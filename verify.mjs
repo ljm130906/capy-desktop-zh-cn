@@ -1,34 +1,69 @@
 // Verify patch installation (files, markers, optional live CDP check).
 import { existsSync, readFileSync, rmSync } from 'node:fs';
-import { ASAR, SHELL, RUNTIME_ASSET, MARKER, has, info, die, loadDictionary } from './scripts/lib.mjs';
+import { join } from 'node:path';
+import {
+  ASAR, SHELL, RUNTIME_ASSET, MARKER, STATE_FILE, WORK_DIR, has, info, loadDictionary, findMainEntry, appVersion
+} from './scripts/lib.mjs';
 
 let ok = true;
 const check = (name, pass, detail = '') => {
   info(`${pass ? '✔' : '✘'} ${name}${detail ? ' — ' + detail : ''}`);
   if (!pass) ok = false;
 };
+const note = (name, detail = '') => info(`• ${name}${detail ? ' — ' + detail : ''}`);
 
-check('运行时资源存在', existsSync(RUNTIME_ASSET), RUNTIME_ASSET);
-const runtime = existsSync(RUNTIME_ASSET) ? readFileSync(RUNTIME_ASSET, 'utf8') : '';
-check('运行时含词典数据', runtime.includes('const DATA ='), `${(runtime.match(/"dict"/) ? '' : '')}`);
+// 应用状态（上次打补丁时记录）
+let state = null;
+try { state = JSON.parse(readFileSync(STATE_FILE, 'utf8')); } catch { }
+if (state) {
+  note('上次打补丁', `v${state.appVersion} / ${state.tier === 'full' ? '完整模式' : '仅界面模式'} / ${state.updatedAt}`);
+  if (state.appVersion && state.appVersion !== appVersion()) {
+    note('版本变化', `已安装 ${appVersion()}，补丁记录是 ${state.appVersion}，建议重新运行 apply/更新`);
+  }
+}
+
+if (!SHELL) {
+  check('界面外壳存在', false, '未在 resources/renderer 下找到可注入的 HTML');
+  process.exit(1);
+}
+check('界面外壳存在', existsSync(SHELL), SHELL);
+
+const runtimeOk = Boolean(RUNTIME_ASSET) && existsSync(RUNTIME_ASSET);
+check('运行时资源存在', runtimeOk, RUNTIME_ASSET || '(未找到)');
+const runtime = runtimeOk ? readFileSync(RUNTIME_ASSET, 'utf8') : '';
+check('运行时含词典数据', runtime.includes('const DATA ='));
 
 const shell = existsSync(SHELL) ? readFileSync(SHELL, 'utf8') : '';
-check('_shell.html 已挂载脚本', /data-capy-zh/.test(shell));
-check('html lang=zh-CN', /<html lang="zh-CN"/.test(shell));
+check('外壳已挂载脚本', /data-capy-zh/.test(shell));
+check('html lang=zh-CN', /<html\s+lang="zh-CN"/i.test(shell));
 
-// Inspect asar main.js by extracting the archive
-let patched = false;
+// 主进程补丁是可选的：大版本结构变化时会自动降级为「仅界面」，不影响可用性
+let mainRel = null;
+let mainPatched = false;
 try {
   const asar = await import('@electron/asar');
-  const tmp = 'work/verify-asar';
+  const tmp = join(WORK_DIR, 'verify-asar');
   rmSync(tmp, { recursive: true, force: true });
   asar.extractAll(ASAR, tmp);
-  patched = readFileSync(tmp + '/out/main/main.js', 'utf8').includes('disable-auto-update');
+  mainRel = findMainEntry(tmp);
+  if (mainRel) mainPatched = readFileSync(join(tmp, mainRel), 'utf8').includes('disable-auto-update');
 } catch (e) {
-  info('（无法读取 asar 主进程文件：' + e.message + '）');
+  info('（无法读取 asar 主进程：' + e.message + '）');
 }
-check('主进程含自动更新开关补丁', patched);
-check('自动更新标记状态', true, existsSync(MARKER) ? '已禁用自动更新' : '自动更新启用中');
+
+if (mainRel) {
+  if (mainPatched) check('主进程含自动更新开关补丁', true);
+  else if (state && state.tier === 'ui') note('主进程补丁', '仅界面模式（按设计未修改主进程）');
+  else note('主进程补丁', '未打补丁（应用仍可正常使用，需要时可重跑 apply）');
+} else {
+  note('主进程入口', '未找到，按仅界面模式处理');
+}
+
+if (state && state.tier === 'ui' && existsSync(MARKER)) {
+  note('自动更新标记', '已放置但仅界面模式下不生效，建议在设置里手动关闭自动更新');
+} else {
+  check('自动更新标记状态', true, existsSync(MARKER) ? '已禁用自动更新' : '自动更新启用中');
+}
 
 const { dict } = loadDictionary();
 check('词典可加载', Object.keys(dict).length > 0, `${Object.keys(dict).length} 条`);

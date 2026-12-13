@@ -77,12 +77,18 @@
     }
   };
 
+  // 标题由应用路由自己管理：同一英文标题最多改写一次。
+  // 如果应用把它改回英文，就不再抢，避免出现「翻译 -> 应用改回 -> 再翻译」的死循环。
+  const seenTitles = new Set();
+  let titleWrites = 0;
   const translateTitle = () => {
-    if (disabled) return;
+    if (disabled || titleWrites > 40) return;
     const raw = document.title;
     if (!raw || HAN.test(raw)) return;
+    if (seenTitles.has(raw)) return;
+    seenTitles.add(raw);
     const out = raw.split(' | ').map(part => translateString(part) || part).join(' | ');
-    if (out !== raw && out !== null) document.title = out;
+    if (out !== raw && out !== null) { titleWrites++; document.title = out; }
   };
 
   let queued = new Set();
@@ -95,7 +101,9 @@
   };
   const schedule = (node) => {
     queued.add(node);
-    if (!scheduled) { scheduled = true; requestAnimationFrame(flush); }
+    // 不用 requestAnimationFrame：Capy 常驻托盘，窗口隐藏时 rAF 不触发，翻译会一直挂起。
+    // setTimeout 在后台会被节流到约 1s，但至少一定会执行。
+    if (!scheduled) { scheduled = true; setTimeout(flush, 30); }
   };
 
   const start = () => {

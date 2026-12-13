@@ -1,5 +1,7 @@
 node_modules/
 backups/
 work/
+downloads/
+.patch-state.json
 *.tmp
 *.capy-zh.*.tmp

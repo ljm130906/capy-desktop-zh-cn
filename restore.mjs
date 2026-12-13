@@ -3,7 +3,7 @@
 import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  APP, BACKUP_DIR, RUNTIME_ASSET, MARKER, arg, has, die, info, appVersion, isRunning, killApp,
+  APP, BACKUP_DIR, RUNTIME_ASSET, MARKER, STATE_FILE, arg, has, die, info, appVersion, isRunning, killApp,
   latestBackup, readManifest, restoreFiles
 } from './scripts/lib.mjs';
 
@@ -28,11 +28,12 @@ for (const e of mf.entries) {
   info(`已恢复 ${e.path}`);
 }
 
-const hasShellInBackup = mf.entries.some(e => e.path.endsWith('_shell.html'));
-if (hasShellInBackup) {
+const hasShellInBackup = mf.entries.some(e => e.path.endsWith('.html'));
+if (hasShellInBackup && RUNTIME_ASSET) {
   try { rmSync(RUNTIME_ASSET, { force: true }); } catch {}
   info('已移除运行时资源');
 }
+try { rmSync(STATE_FILE, { force: true }); } catch {}
 if (!has('keep-marker')) {
   try { rmSync(MARKER, { force: true }); } catch {}
 }

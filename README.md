@@ -1,16 +1,28 @@
 # Capy 桌面端简体中文汉化
 
+> **来源**：本仓库修改自 **[wusudewu/capy-zh-patch](https://github.com/wusudewu/capy-zh-patch)**（作者 **wusudewu**）的 Capy Windows 汉化补丁。
+> 原始工程提供词表、运行时注入与主进程替换思路；本仓库在其基础上完成 0.12.0 适配、安装目录自动探测、大版本自动降级与一键更新脚本。
+>
+> **0.12.0 适配与自动化部分**：由 **DeepSeek V4.1 Flash Free（OpenCode）** 完成。
+> 本项目为非官方汉化，与 Scrapybara, Inc. 无关。
+
+> **本机适配说明（0.12.0）**：安装目录改为**自动探测**（`--app` / `CAPY_APP` / 运行进程 / 注册表 / 快捷方式 / 常见位置），
+> 并修复了 0.12.0 的启动崩溃、标题死循环、隐藏窗口不翻译等问题；另附一键更新脚本。
+> 详见 [NOTES-0.12.0.md](NOTES-0.12.0.md)。
+
 面向 **Capy Desktop（Windows，Electron）** 的简体中文补丁工程。
 
 路线参考开源项目 [SAKURA1175/claude-code-desktop-zh-cn](https://github.com/SAKURA1175/claude-code-desktop-zh-cn)：**不整体替换业务 JS bundle**（避免黑屏与版本脆断），而是以“可备份、可回滚、可预览”的补丁方式本地化界面；Capy 没有 i18n catalog，因此本工程把该路线落地为：
 
-工程当前包含 **2557 条词条、184 条动态规则、59 条主进程替换**，覆盖全部主要页面、设置项、菜单、对话框与托盘。
+工程当前包含 **2574 条词条、189 条动态规则、59 条主进程替换**，覆盖全部主要页面、设置项、菜单、对话框与托盘。
 
-1. **运行时词典注入**：向 `_shell.html` 注入一个独立脚本，以“文本/属性精确匹配 + 动态规则”方式翻译界面，不改动任何业务 chunk；
+1. **运行时词典注入**：向应用外壳 HTML 注入一个独立脚本，以“文本/属性精确匹配 + 动态规则”方式翻译界面，不改动任何业务 chunk；
 2. **主进程少量定点替换**：菜单、托盘、系统对话框、通知等原生字符串，按精确字面量替换（主进程无法运行 DOM 词典）；
 3. **Chromium 语言包**：补装 `locales/zh-CN.pak`，让日期/数字格式跟随简体中文。
 
 所有改动前自动备份，支持 dry-run、校验、一键回滚。
+
+**版本兼容**：外壳文件名、主进程入口、`feedUrl` 写法均自动探测；把 `--tier` 设为 `auto`（默认）时，若新版本主进程结构变化，会自动降级为「仅界面汉化」而不影响启动。详见 NOTES 第 6 节。
 
 ## 效果截图
 
@@ -71,7 +83,7 @@ node restore.mjs --latest --kill                 :: 回滚到最近一次应用�
 
 ## 自动更新开关
 
-- `--disable-updates` 写入 `E:\Capy\resources\disable-auto-update`；存在该文件时，主进程把更新 feed 置空，检查更新立即返回空闲、不会提示/下载/退出安装。
+- `--disable-updates` 在当前 Capy 安装目录的 `resources\disable-auto-update` 写入标记（路径自动探测）；存在该文件时，主进程把更新 feed 置空，检查更新立即返回空闲、不会提示/下载/退出安装。
 - 删除该文件（或 `node apply.mjs --enable-updates`）即恢复。
 - 应用升级会覆盖 `app.asar` 与 `renderer`，需要重新执行 `apply.mjs`；升级时标记文件可能保留，但补丁需重打。
 
@@ -108,6 +120,23 @@ node restore.mjs --latest --kill                 :: 回滚到最近一次应用�
 4. `node scripts/coverage.mjs --missing` 查看离线候选缺口；
 5. 重新 `node apply.mjs --kill --disable-updates` 生效。
 
+## 来源与致谢
+
+| 角色 | 说明 |
+|---|---|
+| 原始项目 | [wusudewu/capy-zh-patch](https://github.com/wusudewu/capy-zh-patch)（作者 **wusudewu**）——本仓库在其基础上修改 |
+| 路线参考 | [SAKURA1175/claude-code-desktop-zh-cn](https://github.com/SAKURA1175/claude-code-desktop-zh-cn) |
+| 本仓库 | [ljm130906/capy-desktop-zh-cn](https://github.com/ljm130906/capy-desktop-zh-cn) |
+| 0.12.0 适配 / 自动探测 / 自动降级 / 一键更新 | **DeepSeek V4.1 Flash Free（OpenCode）** |
+
+在原始补丁基础上新增或修改的内容：
+
+1. 适配 Capy **0.12.0**（去除写死的压缩别名、修复标题翻译死循环与隐藏窗口不翻译）；
+2. 安装目录**自动探测**（参数 / 环境变量 / 进程 / 注册表 / 快捷方式 / 常见位置）；
+3. 补丁分级 `--tier auto|full|ui`，主进程结构变化时**自动降级为仅界面汉化**；
+4. 一键更新脚本 `update.ps1` / `更新.cmd`：下载 → SHA-512 校验 → 静默安装 → 重打补丁 → 启动自检 → 失败自动回滚；
+5. 词典扩充至 **2574 条 / 189 条规则**。
+
 ## 许可
 
-本工程代码 MIT；Capy 资源版权归 Scrapybara, Inc.。
+本工程代码 MIT；Capy 资源版权归 Scrapybara, Inc.。原始汉化工程版权归 wusudewu 所有。
