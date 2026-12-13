@@ -1,6 +1,6 @@
 # Capy 桌面端简体中文汉化
 
-> **来源**：本仓库修改自 **[wusudewu/capy-zh-patch](https://github.com/wusudewu/capy-zh-patch)**（作者 **wusudewu**）的 Capy Windows 汉化补丁。
+> **来源**：本仓库修改自 **[j5tv9nfzhn-hue/capy-desktop-zh-cn](https://github.com/j5tv9nfzhn-hue/capy-desktop-zh-cn)**（作者 **j5tv9nfzhn-hue / Nekoha Shizuku**）的 Capy Windows 汉化补丁。
 > 原始工程提供词表、运行时注入与主进程替换思路；本仓库在其基础上完成 0.12.0 适配、安装目录自动探测、大版本自动降级与一键更新脚本。
 >
 > **0.12.0 适配与自动化部分**：由 **DeepSeek V4.1 Flash Free（OpenCode）** 完成。
@@ -130,7 +130,7 @@ node restore.mjs --latest --kill                 :: 回滚到最近一次应用�
 
 | 角色 | 说明 |
 |---|---|
-| 原始项目 | [wusudewu/capy-zh-patch](https://github.com/wusudewu/capy-zh-patch)（作者 **wusudewu**）——本仓库在其基础上修改 |
+| 原始项目 | [j5tv9nfzhn-hue/capy-desktop-zh-cn](https://github.com/j5tv9nfzhn-hue/capy-desktop-zh-cn)（作者 **j5tv9nfzhn-hue / Nekoha Shizuku**）——本仓库在其基础上修改 |
 | 路线参考 | [SAKURA1175/claude-code-desktop-zh-cn](https://github.com/SAKURA1175/claude-code-desktop-zh-cn) |
 | 本仓库 | [ljm130906/capy-desktop-zh-cn](https://github.com/ljm130906/capy-desktop-zh-cn) |
 | 0.12.0 适配 / 自动探测 / 自动降级 / 一键更新 | **DeepSeek V4.1 Flash Free（OpenCode）** |
@@ -145,4 +145,4 @@ node restore.mjs --latest --kill                 :: 回滚到最近一次应用�
 
 ## 许可
 
-本工程代码 MIT；Capy 资源版权归 Scrapybara, Inc.。原始汉化工程版权归 wusudewu 所有。
+本工程代码 MIT；Capy 资源版权归 Scrapybara, Inc.。原始汉化工程版权归 j5tv9nfzhn-hue 所有。
