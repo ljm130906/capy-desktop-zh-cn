@@ -12,7 +12,7 @@ import {
   APP, ASAR, SHELL, RUNTIME_ASSET, MARKER, RUNTIME_ASSET_NAME, WORK_DIR, PROJECT, APP_SOURCE, STATE_FILE,
   arg, has, die, info, appVersion, isRunning, killApp, sha256, stamp, ensureDir,
   backupFile, writeManifest, loadDictionary, buildRuntime, injectShell, mainPatch, findMainEntry,
-  atomicCopy, atomicWrite, ensureOriginals
+  atomicCopy, atomicWrite, ensureOriginals, stripBom
 } from './scripts/lib.mjs';
 
 const dry = has('dry-run');
@@ -109,7 +109,31 @@ if (tierArg !== 'ui') {
         }
         mf.actions.push(`translated ${applied}/${pairs.length} main-process strings`);
         info(`主进程字符串替换：新译 ${applied}，已译 ${already}，共 ${pairs.length}`);
-        if (missing.length) info(`  注意：${missing.length} 条未命中（可能是版本差异）：\n  - ${missing.slice(0, 5).join('\n  - ')}`);
+        if (missing.length) info(`  注意：${missing.length} 条未命中（可能是版本差异，交给下面的正则规则兜底）：\n  - ${missing.slice(0, 5).join('\n  - ')}`);
+      }
+
+      // main-rules.json：不依赖压缩变量名的正则规则（如 ${Kr.productName} 在每个版本里字母都会变）
+      const mainRulesPath = join(PROJECT, 'dictionary/main-rules.json');
+      if (existsSync(mainRulesPath)) {
+        const rules = JSON.parse(stripBom(readFileSync(mainRulesPath, 'utf8')));
+        let hitRules = 0, totalHits = 0;
+        for (const [pat, rep] of rules) {
+          if (!pat) continue;
+          let hit = false;
+          const re = new RegExp(pat, 'g');
+          mainSrc = mainSrc.replace(re, (match, ...groups) => {
+            hit = true; totalHits++;
+            const caps = groups.slice(0, -2); // 去掉 offset 与整串
+            return String(rep).replace(/\$(\d+)/g, (_, n) => caps[Number(n) - 1] ?? '');
+          });
+          if (hit) hitRules++;
+        }
+        if (hitRules) {
+          info(`主进程正则规则：命中 ${hitRules}/${rules.length} 条（共 ${totalHits} 处）`);
+          mf.actions.push(`regex-translated main (${hitRules}/${rules.length} rules, ${totalHits} hits)`);
+        } else {
+          info(`主进程正则规则：0/${rules.length} 命中`);
+        }
       }
       writeFileSync(mainFile, mainSrc);
 

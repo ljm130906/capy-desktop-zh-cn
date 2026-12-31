@@ -2649,3 +2649,102 @@ Open table	打开表格
 Message actions	消息操作
 Jump to message: User message	跳转到消息：用户消息
 , @ to mention, / for commands	，@ 提及，/ 命令
+Roles	角色
+Behavior	行为
+Except where it adds a link	但会添加链接的地方除外
+Except where it bolds text	但文字加粗的地方除外
+Find in chat	在对话中查找
+Chat or diff shown	显示对话或差异
+Find in diff	在差异中查找
+Diff viewer focused	差异查看器已聚焦
+Next match	下一个匹配
+Find bar open	查找栏已打开
+Sidebar and lists	侧边栏和列表
+Panes	窗格
+Toggle pane	切换窗格
+Terminal focused	终端已聚焦
+Annotate preview	标注预览
+Browser preview or its annotation stage focused	浏览器预览或其标注层已聚焦
+Pull requests and issues	拉取请求和问题
+Connecting to this	正在连接到此
+Docks for your own machines, and Office file previews	你自己机器的停靠区，以及 Office 文件预览
+Model: Particle-1 High	模型：Particle-1 High
+No automations match these filters	没有符合这些筛选条件的自动化
+From Captains	来自 Captains
+Browse	浏览
+All files	所有文件
+Filter names and paths	筛选名称和路径
+No projects yet	还没有项目
+Install the Capy GitHub App to pick repositories	安装 Capy GitHub App 以选择仓库
+Chat text size	聊天文字大小
+Text size in conversations, their code blocks, and the message box	对话、代码块和消息框中的文字大小
+Text size in diffs, files, the terminal, and chat code at the default chat text size	差异、文件、终端中的文字大小，以及采用默认聊天文字大小时的聊天代码
+Markdown view	Markdown 视图
+How markdown files open in pull requests and thread diffs	Markdown 文件在拉取请求和线程差异中的打开方式
+Add comment	添加评论
+Email preferences	邮件偏好设置
+Notify me when a thread	当线程出现以下情况时通知我
+Desktop app applies to this device only, Slack sends you a direct message	桌面应用仅适用于此设备，Slack 会向你发送私信
+Event	事件
+Mentioned you, Desktop app	提到了你（桌面应用）
+Mentioned you, Slack	提到了你（Slack）
+Failed, Desktop app	失败（桌面应用）
+Failed, Slack	失败（Slack）
+Pull request merged	拉取请求已合并
+Pull request merged, Slack	拉取请求已合并（Slack）
+Review finished	审查完成
+When Capy finishes reviewing a pull request you authored	当 Capy 完成对你编写的拉取请求的审查时
+Review finished, Slack	审查完成（Slack）
+For threads started from	对于从以下来源启动的线程
+Origin	来源
+Threads from Web and desktop, Desktop app	来自 Web 和桌面端的线程（桌面应用）
+Threads from Web and desktop, Slack	来自 Web 和桌面端的线程（Slack）
+Threads from Slack, Desktop app	来自 Slack 的线程（桌面应用）
+Threads from Slack, Slack	来自 Slack 的线程（Slack）
+Threads from Linear, Desktop app	来自 Linear 的线程（桌面应用）
+Threads from Linear, Slack	来自 Linear 的线程（Slack）
+Threads from GitHub, Desktop app	来自 GitHub 的线程（桌面应用）
+Threads from GitHub, Slack	来自 GitHub 的线程（Slack）
+Threads from API, Desktop app	来自 API 的线程（桌面应用）
+Threads from API, Slack	来自 API 的线程（Slack）
+Threads from Started by Capy, Desktop app	来自“由 Capy 启动”的线程（桌面应用）
+Threads from Started by Capy, Slack	来自“由 Capy 启动”的线程（Slack）
+Threads from Automations, Desktop app	来自自动化的线程（桌面应用）
+Threads from Automations, Slack	来自自动化的线程（Slack）
+Sound volume	提示音音量
+How loud the completion sound plays on this device	完成提示音在此设备上的播放音量
+Desktop app applies to this device only, link your Slack account to get direct messages	桌面应用仅适用于此设备，关联 Slack 账号以接收私信
+Link account	关联账号
+Models view	模型视图
+Catalog	目录
+Threads you own run on these first, in this order. Limits show what is left.	你拥有的线程按此顺序优先使用这些模型。限制显示剩余额度。
+How threads use these	线程如何使用这些模型
+For threads you own	对于你拥有的线程
+Used when nobody picks a model	无人选择模型时使用
+Zero data retention models only	仅零数据保留模型
+Only models with zero data retention at the model provider. Model providers don't keep your prompts or outputs. Capy still stores your threads.	仅使用模型提供商处为零数据保留的模型。模型提供商不会保留你的提示词或输出。Capy 仍会存储你的线程。
+Require zero data retention	要求零数据保留
+Threads can run on any model your organization allows	线程可在你的组织允许的任何模型上运行
+Turn on zero data retention models only first	请先开启“仅零数据保留模型”
+Members' subscriptions serve threads under each plan's own retention terms	成员的订阅按各计划自身的保留条款为线程提供服务
+Allow subscriptions under zero data retention models only	允许在“仅零数据保留模型”下使用订阅
+Custom keys	自定义密钥
+Organization and member keys serve threads under the provider account's own retention terms, not Capy's zero data retention routing	组织和成员密钥按提供商账户自身的保留条款为线程提供服务，而非 Capy 的零数据保留路由
+Allow custom keys under zero data retention models only	允许在“仅零数据保留模型”下使用自定义密钥
+Not set	未设置
+Add passkey	添加通行密钥
+Paper	纸张
+No API keys	没有 API 密钥
+Device	设备
+Last seen	上次出现
+This PC	此电脑
+Capy may move a thread to the cloud or back to this device when that unblocks the work, and says so in the thread. Off: only you can move a thread, from the machine menu below the message box.	当有助于解除阻塞时，Capy 可能会将线程移到云端或移回此设备，并在线程中说明。关闭：只有你能移动线程，可通过消息框下方的机器菜单操作。
+Drives	云盘
+Today	今天
+Options	选项
+See all	查看全部
+Can't connect	无法连接
+No issues yet	还没有问题
+This PC is offline	此电脑已离线
+Offline, signed out	离线，已退出登录
+Signed out, it reconnects when you sign back in	已退出登录，重新登录后会自动重连

@@ -194,8 +194,10 @@ if ($Check) {
 $latest = $null; $fileUrl = $null; $sha512 = $null; $size = 0
 try {
   Write-Step '检查官方最新版本'
-  $yml = (Invoke-WebRequest ($Feed + 'latest.yml') -UseBasicParsing -TimeoutSec 30).Content
-  $latest = ([regex]::Match($yml, '(?m)^version:\s*(\S+)')).Groups[1].Value
+  $resp = Invoke-WebRequest ($Feed + 'latest.yml') -UseBasicParsing -TimeoutSec 30
+  # PowerShell 5.1 对 application/octet-stream 等类型会把 .Content 返回成 byte[]，必须手动按 UTF-8 解码
+  $yml = if ($resp.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($resp.Content) } else { [string]$resp.Content }
+  $latest = ([regex]::Match($yml, '(?m)^version:\s*(\S+)')).Groups[1].Value.Trim()
   $fileName = ([regex]::Match($yml, '(?m)^path:\s*(\S+)')).Groups[1].Value
   $sha512 = ([regex]::Match($yml, '(?m)^sha512:\s*(\S+)')).Groups[1].Value
   $sizeMatch = ([regex]::Match($yml, '(?m)^\s{2}size:\s*(\d+)')).Groups[1].Value

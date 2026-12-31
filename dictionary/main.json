@@ -234,5 +234,97 @@
  [
   "`Stop \\xB7 ${a.windows[0]?.app ?? \"Computer use\"}`",
   "`停止 · ${a.windows[0]?.app ?? \"电脑操作\"}`"
+ ],
+ [
+  "label: \"Computer Use\"",
+  "label: \"电脑操作\""
+ ],
+ [
+  "label: \"Permissions granted\"",
+  "label: \"已授予权限\""
+ ],
+ [
+  "\"Two permissions needed\"",
+  "\"需要两项权限\""
+ ],
+ [
+  "\"Permission needed\"",
+  "\"需要权限\""
+ ],
+ [
+  "label: `Grant ${",
+  "label: `授予 ${"
+ ],
+ [
+  "\"Capy hit an internal error\"",
+  "\"Capy 发生内部错误\""
+ ],
+ [
+  "\"Capy is not responding\"",
+  "\"Capy 未响应\""
+ ],
+ [
+  "\"The window stopped answering. You can keep waiting or reload it.\"",
+  "\"窗口已停止响应。你可以继续等待或重新加载。\""
+ ],
+ [
+  "\"Reload window\"",
+  "\"重新加载窗口\""
+ ],
+ [
+  "\"Keep waiting\"",
+  "\"继续等待\""
+ ],
+ [
+  "\"Relaunch Capy\"",
+  "\"重新启动 Capy\""
+ ],
+ [
+  "\"Show logs\"",
+  "\"显示日志\""
+ ],
+ [
+  "\"Capy's window failed to start\"",
+  "\"Capy 窗口启动失败\""
+ ],
+ [
+  "\"Capy changed on disk\"",
+  "\"Capy 文件已在磁盘上更改\""
+ ],
+ [
+  "\"Capy's files were replaced or removed while it was running, so some pages can't load. Relaunch Capy to continue.\"",
+  "\"Capy 运行时其文件被替换或删除，部分页面无法加载。请重新启动 Capy 以继续。\""
+ ],
+ [
+  "\"Open in Capy browser\"",
+  "\"在 Capy 浏览器中打开\""
+ ],
+ [
+  "\"Copy Link\"",
+  "\"复制链接\""
+ ],
+ [
+  "\"You're already signed in\"",
+  "\"你已经登录\""
+ ],
+ [
+  "\"Sign in to pair this computer\"",
+  "\"登录以配对这台电脑\""
+ ],
+ [
+  "\"Sign in before adding a passkey\"",
+  "\"添加通行密钥前请先登录\""
+ ],
+ [
+  "\"Sign in again to add a passkey\"",
+  "\"请重新登录以添加通行密钥\""
+ ],
+ [
+  "\"Sign in before verifying\"",
+  "\"验证前请先登录\""
+ ],
+ [
+  "\"Sign in before changing two-step verification\"",
+  "\"更改两步验证前请先登录\""
  ]
 ]

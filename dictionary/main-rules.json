@@ -1,0 +1,66 @@
+[
+  [
+    "`A new version of \\$\\{(\\w+)\\.productName\\} is ready to install`",
+    "`${$1.productName} 的新版本已可安装`"
+  ],
+  [
+    "`A new version of \\$\\{(\\w+)\\.productName\\} is downloading`",
+    "`${$1.productName} 的新版本正在下载`"
+  ],
+  [
+    "`You're using the latest version of \\$\\{(\\w+)\\.productName\\}`",
+    "`你正在使用最新版本的 ${$1.productName}`"
+  ],
+  [
+    "`Current version: \\$\\{([^}]+)\\}\\. Run the AppImage file directly to get automatic updates`",
+    "`当前版本：${$1}。直接运行 AppImage 文件即可获得自动更新`"
+  ],
+  [
+    "`Current version: \\$\\{([^}]+)\\}\\. Updates come from the package that installed \\$\\{(\\w+)\\.productName\\}`",
+    "`当前版本：${$1}。更新来自安装 ${$2.productName} 的软件包`"
+  ],
+  [
+    "`Current version: \\$\\{([^}]+)\\}`",
+    "`当前版本：${$1}`"
+  ],
+  [
+    "`\\$\\{(\\w+)\\.productName\\} does not update itself in this install`",
+    "`此安装中的 ${$1.productName} 不会自我更新`"
+  ],
+  [
+    "`\\$\\{(\\w+)\\.productName\\} keeps running in the tray`",
+    "`${$1.productName} 将继续在系统托盘运行`"
+  ],
+  [
+    "`Threads can still use this \\$\\{(\\w+)\\}\\. Quit from the tray menu\\.`",
+    "`线程仍可使用此${$1}。请从托盘菜单退出。`"
+  ],
+  [
+    "`Remove this pairing from this \\$\\{(\\w+)\\}\\?`",
+    "`从此${$1}移除此配对？`"
+  ],
+  [
+    "`Move \\$\\{(\\w+)\\.productName\\} to Applications\\?`",
+    "`将 ${$1.productName} 移到“应用程序”？`"
+  ],
+  [
+    "`Stop \\\\xB7 \\$\\{(\\w+)\\.windows\\[0\\]\\?\\.app \\?\\? \"Computer use\"\\}`",
+    "`停止 · ${$1.windows[0]?.app ?? \"电脑操作\"}`"
+  ],
+  [
+    "`\\$\\{(\\w+)\\.productName\\} works best from your Applications folder\\. Move it there and \\$\\{(\\w+)\\.productName\\} will reopen\\.`",
+    "`${$1.productName} 放在“应用程序”文件夹中运行效果最佳。将它移过去后，${$2.productName} 会重新打开。`"
+  ],
+  [
+    "`Quit \\$\\{(\\w+)\\.productName\\}`",
+    "`退出 ${$1.productName}`"
+  ],
+  [
+    "`\\$\\{(\\w+)\\.productName\\} on \\$\\{([^}]+)\\}`",
+    "`${$1.productName} 位于 ${$2}`"
+  ],
+  [
+    "label: `Tab \\$\\{(\\w+)\\}`",
+    "label: `标签页 ${$1}`"
+  ]
+]

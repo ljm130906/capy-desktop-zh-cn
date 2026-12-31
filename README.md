@@ -1,20 +1,20 @@
 # Capy 桌面端简体中文汉化
 
 > **来源**：本仓库修改自 **[j5tv9nfzhn-hue/capy-desktop-zh-cn](https://github.com/j5tv9nfzhn-hue/capy-desktop-zh-cn)**（作者 **j5tv9nfzhn-hue / Nekoha Shizuku**）的 Capy Windows 汉化补丁。
-> 原始工程提供词表、运行时注入与主进程替换思路；本仓库在其基础上完成 0.12.0 适配、安装目录自动探测、大版本自动降级与一键更新脚本。
+> 原始工程提供词表、运行时注入与主进程替换思路；本仓库在其基础上完成 0.12.0 / 0.14.2 适配、安装目录自动探测、大版本自动降级与一键更新脚本。
 >
-> **0.12.0 适配与自动化部分**：由 **DeepSeek V4.1 Flash Free（OpenCode）** 完成。
+> **0.12.0 / 0.14.2 适配与自动化部分**：由 **DeepSeek V4.1 Flash Free（OpenCode）** 完成。
 > 本项目为非官方汉化，与 Scrapybara, Inc. 无关。
 
-> **本机适配说明（0.12.0）**：安装目录改为**自动探测**（`--app` / `CAPY_APP` / 运行进程 / 注册表 / 快捷方式 / 常见位置），
+> **本机适配说明**：安装目录改为**自动探测**（`--app` / `CAPY_APP` / 运行进程 / 注册表 / 快捷方式 / 常见位置），
 > 并修复了 0.12.0 的启动崩溃、标题死循环、隐藏窗口不翻译等问题；另附一键更新脚本。
-> 详见 [NOTES-0.12.0.md](NOTES-0.12.0.md)。
+> 0.14.2 适配见 [NOTES-0.14.2.md](NOTES-0.14.2.md)，0.12.0 适配见 [NOTES-0.12.0.md](NOTES-0.12.0.md)。
 
 面向 **Capy Desktop（Windows，Electron）** 的简体中文补丁工程。
 
 路线参考开源项目 [SAKURA1175/claude-code-desktop-zh-cn](https://github.com/SAKURA1175/claude-code-desktop-zh-cn)：**不整体替换业务 JS bundle**（避免黑屏与版本脆断），而是以“可备份、可回滚、可预览”的补丁方式本地化界面；Capy 没有 i18n catalog，因此本工程把该路线落地为：
 
-工程当前包含 **2574 条词条、189 条动态规则、59 条主进程替换**，覆盖全部主要页面、设置项、菜单、对话框与托盘。
+工程当前包含 **2673 条词条、192 条动态规则、82 条主进程替换与 16 条主进程正则规则**，覆盖全部主要页面、设置项、菜单、对话框与托盘。
 
 1. **运行时词典注入**：向应用外壳 HTML 注入一个独立脚本，以“文本/属性精确匹配 + 动态规则”方式翻译界面，不改动任何业务 chunk；
 2. **主进程少量定点替换**：菜单、托盘、系统对话框、通知等原生字符串，按精确字面量替换（主进程无法运行 DOM 词典）；
@@ -55,7 +55,7 @@
 - 安装目录**自动探测**，不需要手动改路径；特殊安装位置可用 `--app "目录"` 或 `CAPY_APP` 环境变量指定。
 - Node.js 18+；首次使用先执行 `npm install`（安装 `@electron/asar`）。
 - 需要在 Capy 退出时执行（或加 `--kill`）。
-- 已在 **Capy 0.12.0** 上验证；更早版本（如 0.11.1）请自行验证。
+- 已在 **Capy 0.12.0、0.14.2** 上验证；更早版本（如 0.11.1）请自行验证。
 
 ## 使用
 
@@ -101,6 +101,7 @@ node restore.mjs --latest --kill                 :: 回滚到最近一次应用�
 | `dictionary/zh-CN.json` | 构建产物，**请勿手改** |
 | `dictionary/rules.json` | 动态字符串规则（时间、计数器、配置/选择等） |
 | `dictionary/main.json` | 主进程字面量替换对（菜单/托盘/对话框/通知） |
+| `dictionary/main-rules.json` | 主进程正则替换规则（不依赖压缩变量名，跨版本兜底） |
 | `runtime/engine.js` | 运行时注入器（MutationObserver + 词典 + 属性翻译） |
 | `runtime/zh-CN.pak` | Electron 45.3.3 的 Chromium 简体中文语言包 |
 | `scripts/` | 提取、构建、巡检、CDP 工具 |
@@ -133,7 +134,7 @@ node restore.mjs --latest --kill                 :: 回滚到最近一次应用�
 | 原始项目 | [j5tv9nfzhn-hue/capy-desktop-zh-cn](https://github.com/j5tv9nfzhn-hue/capy-desktop-zh-cn)（作者 **j5tv9nfzhn-hue / Nekoha Shizuku**）——本仓库在其基础上修改 |
 | 路线参考 | [SAKURA1175/claude-code-desktop-zh-cn](https://github.com/SAKURA1175/claude-code-desktop-zh-cn) |
 | 本仓库 | [ljm130906/capy-desktop-zh-cn](https://github.com/ljm130906/capy-desktop-zh-cn) |
-| 0.12.0 适配 / 自动探测 / 自动降级 / 一键更新 | **DeepSeek V4.1 Flash Free（OpenCode）** |
+| 0.12.0 / 0.14.2 适配 / 自动探测 / 自动降级 / 一键更新 | **DeepSeek V4.1 Flash Free（OpenCode）** |
 
 在原始补丁基础上新增或修改的内容：
 
@@ -141,7 +142,8 @@ node restore.mjs --latest --kill                 :: 回滚到最近一次应用�
 2. 安装目录**自动探测**（参数 / 环境变量 / 进程 / 注册表 / 快捷方式 / 常见位置）；
 3. 补丁分级 `--tier auto|full|ui`，主进程结构变化时**自动降级为仅界面汉化**；
 4. 一键更新脚本 `update.ps1` / `更新.cmd`：下载 → SHA-512 校验 → 静默安装 → 重打补丁 → 启动自检 → 失败自动回滚；
-5. 词典扩充至 **2574 条 / 189 条规则**。
+5. 适配 Capy **0.14.2**（新增 `dictionary/main-rules.json` 正则替换主进程文案、修复 `latest.yml` 字节解码、补充新版界面与主进程词条）；
+6. 词典扩充至 **2673 条 / 192 条规则**，主进程 82 条字面量 + 16 条正则规则。
 
 ## 许可
 
